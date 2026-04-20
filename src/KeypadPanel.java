@@ -130,7 +130,7 @@ public class KeypadPanel extends JPanel {
     // === Фабрики кнопок ===
     private JButton createDigitButton(String text) {
         JButton btn = new JButton(text);
-        styleButton(btn, new Color(50, 50, 50), Color.WHITE, 22);
+        styleButton(btn, new Color(50, 50, 50), Color.WHITE, 18); // Чуть светлее
         return btn;
     }
 
@@ -142,7 +142,7 @@ public class KeypadPanel extends JPanel {
 
     private JButton createOperationButton(String text) {
         JButton btn = new JButton(text);
-        styleButton(btn, new Color(45, 45, 55), new Color(180, 220, 255), 22);
+        styleButton(btn, new Color(45, 45, 45), Color.WHITE, 20); // Операции темнее
         return btn;
     }
 
@@ -165,11 +165,15 @@ public class KeypadPanel extends JPanel {
     }
 
     private void styleButton(JButton btn, Color bg, Color fg, int fontSize) {
-        btn.setFont(new Font("Segoe UI", Font.BOLD, fontSize));
+        btn.setFont(new Font("Segoe UI", Font.PLAIN, fontSize)); // Замени BOLD на PLAIN
         btn.setBackground(bg);
         btn.setForeground(fg);
         btn.setFocusPainted(false);
-        btn.setBorder(new EmptyBorder(5, 0, 5, 0));
+        btn.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(new Color(50, 50, 50), 1), // Тонкая рамка
+                BorderFactory.createEmptyBorder(8, 0, 8, 0) // Отступ внутри
+        ));
+        btn.setContentAreaFilled(true);
     }
 
     // === Геттеры ===

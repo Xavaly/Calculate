@@ -31,34 +31,35 @@ public class DisplayPanel extends JPanel {
     }
 
     private void initializeSystemLabels() {
+        // Контейнер для систем счисления (слева)
         JPanel systemsPanel = new JPanel();
-        systemsPanel.setBackground(Color.DARK_GRAY);
-        systemsPanel.setLayout(new GridLayout(4, 2, 10, 5));
+        systemsPanel.setBackground(new Color(32, 32, 32));
+        systemsPanel.setLayout(new GridLayout(4, 2, 5, 5));
+        systemsPanel.setBorder(BorderFactory.createEmptyBorder(0, 15, 15, 0));
 
-        // Создаём метки систем счисления
-        String[] systems = {"HEX", "DEC", "OCT", "BIN"};
         hexLabel = createSystemLabel("HEX");
         decLabel = createSystemLabel("DEC");
         octLabel = createSystemLabel("OCT");
         binLabel = createSystemLabel("BIN");
 
-        // Создаём значения (изначально все 0)
         hexValue = createValueLabel("0");
         decValue = createValueLabel("0");
         octValue = createValueLabel("0");
         binValue = createValueLabel("0");
 
-        // Добавляем в панель
-        systemsPanel.add(hexLabel);
-        systemsPanel.add(hexValue);
-        systemsPanel.add(decLabel);
-        systemsPanel.add(decValue);
-        systemsPanel.add(octLabel);
-        systemsPanel.add(octValue);
-        systemsPanel.add(binLabel);
-        systemsPanel.add(binValue);
+        // Добавляем: Метка -> Значение
+        systemsPanel.add(hexLabel); systemsPanel.add(hexValue);
+        systemsPanel.add(decLabel); systemsPanel.add(decValue);
+        systemsPanel.add(octLabel); systemsPanel.add(octValue);
+        systemsPanel.add(binLabel); systemsPanel.add(binValue);
 
-        add(systemsPanel, BorderLayout.CENTER);
+        // Оборачиваем в левый контейнер
+        JPanel leftWrapper = new JPanel(new BorderLayout());
+        leftWrapper.setBackground(new Color(32, 32, 32));
+        leftWrapper.add(systemsPanel, BorderLayout.NORTH);
+
+        // Вставляем в главную панель под дисплеем
+        add(leftWrapper, BorderLayout.CENTER);
     }
 
     private JLabel createSystemLabel(String text) {

@@ -22,13 +22,42 @@ public class CalculatorFrame extends JFrame {
     }
 
     private void initializeComponents() {
-        JPanel mainPanel = new JPanel();
-        mainPanel.setBackground(Color.DARK_GRAY);
-        mainPanel.setLayout(new BorderLayout());
+        // Основной контейнер с BorderLayout
+        JPanel mainPanel = new JPanel(new BorderLayout());
+        mainPanel.setBackground(new Color(32, 32, 32));
 
+        // === ВЕРХНЯЯ ЧАСТЬ (Дисплей + Память) ===
+        JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.setBackground(new Color(32, 32, 32));
+
+        // Левая часть: Дисплей
         displayPanel = new DisplayPanel();
-        mainPanel.add(displayPanel, BorderLayout.NORTH);
+        displayPanel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
+        topPanel.add(displayPanel, BorderLayout.CENTER);
 
+        // Правая часть: Блок памяти
+        JPanel memoryPanel = new JPanel();
+        memoryPanel.setBackground(new Color(32, 32, 32));
+        memoryPanel.setLayout(new BoxLayout(memoryPanel, BoxLayout.Y_AXIS));
+        memoryPanel.setBorder(BorderFactory.createEmptyBorder(10, 20, 10, 20));
+
+        JLabel memoryTitle = new JLabel("Память");
+        memoryTitle.setForeground(Color.LIGHT_GRAY);
+        memoryTitle.setFont(new Font("Segoe UI", Font.BOLD, 14));
+
+        JLabel memoryEmpty = new JLabel("В памяти ничего не сохранено");
+        memoryEmpty.setForeground(Color.GRAY);
+        memoryEmpty.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        memoryEmpty.setAlignmentX(Component.CENTER_ALIGNMENT);
+
+        memoryPanel.add(memoryTitle);
+        memoryPanel.add(Box.createVerticalStrut(5));
+        memoryPanel.add(memoryEmpty);
+
+        topPanel.add(memoryPanel, BorderLayout.EAST);
+        mainPanel.add(topPanel, BorderLayout.NORTH);
+
+        // === НИЖНЯЯ ЧАСТЬ (Клавиатура) ===
         keypadPanel = new KeypadPanel();
         mainPanel.add(keypadPanel, BorderLayout.CENTER);
 
