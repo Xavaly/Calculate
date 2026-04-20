@@ -114,6 +114,36 @@ public class CalculatorEngine {
             default: return 10;
         }
     }
+    // Добавьте эти методы в конец класса перед последними геттерами
+
+    public void modulo() {
+        if (pendingOp == 0) return;
+        try {
+            BigInteger inputVal = new BigInteger(inputBuffer, getRadix());
+            if (!inputVal.equals(BigInteger.ZERO)) {
+                pendingValue = pendingValue.mod(inputVal);
+            }
+        } catch (Exception e) { /* ignore */ }
+        pendingOp = 0;
+        inputBuffer = pendingValue.toString(getRadix());
+        currentValue = pendingValue;
+        isNewInput = true;
+    }
+
+    public void power() {
+        if (pendingOp == 0) return;
+        try {
+            BigInteger inputVal = new BigInteger(inputBuffer, getRadix());
+            // Ограничим степень, чтобы не перегрузить память (макс 2^1024 примерно)
+            if (inputVal.compareTo(BigInteger.valueOf(1024)) < 0 && inputVal.compareTo(BigInteger.ZERO) >= 0) {
+                pendingValue = pendingValue.pow(inputVal.intValue());
+            }
+        } catch (Exception e) { /* ignore */ }
+        pendingOp = 0;
+        inputBuffer = pendingValue.toString(getRadix());
+        currentValue = pendingValue;
+        isNewInput = true;
+    }
 
     // === Геттеры для UI ===
     public String getInputBuffer() { return inputBuffer; }

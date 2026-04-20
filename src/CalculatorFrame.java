@@ -18,7 +18,7 @@ public class CalculatorFrame extends JFrame {
 
         initializeComponents();
         setupListeners();
-        updateAllDisplays(); // Инициализируем нули при запуске
+        updateAllDisplays();
     }
 
     private void initializeComponents() {
@@ -45,12 +45,29 @@ public class CalculatorFrame extends JFrame {
                 keypadPanel.getBtn3(), keypadPanel.getBtn4(), keypadPanel.getBtn5(),
                 keypadPanel.getBtn6(), keypadPanel.getBtn7(), keypadPanel.getBtn8(), keypadPanel.getBtn9()};
 
+        // ИСПРАВЛЕНО: создаем final переменные внутри цикла
         for (int i = 0; i < digits.length; i++) {
-            final String currentDigit = digits[i]; // эффективно final → можно в лямбду
+            final String currentDigit = digits[i];
             final JButton currentBtn = btns[i];
 
             currentBtn.addActionListener(e -> {
                 engine.inputDigit(currentDigit);
+                refresh.run();
+            });
+        }
+
+        // === Hex кнопки (A-F) ===
+        String[] hexDigits = {"A", "B", "C", "D", "E", "F"};
+        JButton[] hexBtns = {
+                keypadPanel.getBtnA(), keypadPanel.getBtnB(), keypadPanel.getBtnC(),
+                keypadPanel.getBtnD(), keypadPanel.getBtnE(), keypadPanel.getBtnF()
+        };
+
+        for (int i = 0; i < hexDigits.length; i++) {
+            final String digit = hexDigits[i];
+            final JButton btn = hexBtns[i];
+            btn.addActionListener(e -> {
+                engine.inputDigit(digit);
                 refresh.run();
             });
         }
@@ -61,13 +78,21 @@ public class CalculatorFrame extends JFrame {
         keypadPanel.getBtnMultiply().addActionListener(e -> { engine.inputOperation('*'); refresh.run(); });
         keypadPanel.getBtnDivide().addActionListener(e -> { engine.inputOperation('/'); refresh.run(); });
 
+        // === Спец операции ===
+        keypadPanel.getBtnMod().addActionListener(e -> { engine.modulo(); refresh.run(); });
+        keypadPanel.getBtnPower().addActionListener(e -> { engine.power(); refresh.run(); });
+
         // === Равно ===
         keypadPanel.getBtnEquals().addActionListener(e -> { engine.calculate(); refresh.run(); });
 
         // === Управление ===
-        keypadPanel.getBtnC().addActionListener(e -> { engine.clear(); refresh.run(); });
         keypadPanel.getBtnCE().addActionListener(e -> { engine.clearEntry(); refresh.run(); });
-        keypadPanel.getBtnBackspace().addActionListener(e -> { engine.backspace(); refresh.run(); });
+
+        // ИСПРАВЛЕНО: используем getBtnClear() вместо getBtnC()
+        keypadPanel.getBtnClear().addActionListener(e -> { engine.clear(); refresh.run(); });
+
+        // Backspace (пока не добавлен в KeypadPanel, но предусмотрен в Engine)
+        // keypadPanel.getBtnBackspace().addActionListener(e -> { engine.backspace(); refresh.run(); });
 
         // === Переключатели систем счисления ===
         ButtonGroup baseGroup = new ButtonGroup();

@@ -4,180 +4,182 @@ import java.awt.*;
 
 public class KeypadPanel extends JPanel {
 
-    // Кнопки цифр
+    // --- Hex кнопки ---
+    private JButton btnA, btnB, btnC, btnD, btnE, btnF;
+
+    // --- Цифры ---
     private JButton btn0, btn1, btn2, btn3, btn4, btn5, btn6, btn7, btn8, btn9;
 
-    // Кнопки операций
+    // --- Операции ---
     private JButton btnPlus, btnMinus, btnMultiply, btnDivide;
+    private JButton btnMod, btnPower;
 
-    // Кнопки управления
-    private JButton btnCE, btnC, btnBackspace, btnEquals;
+    // --- Управление ---
+    private JButton btnCE, btnClear, btnBackspace; // ИСПРАВЛЕНО: btnC -> btnClear
+    private JButton btnParenOpen, btnParenClose;
+    private JButton btnEquals;
 
-    // Дополнительные кнопки
-    private JButton btnParenOpen, btnParenClose, btnMod, btnExp;
-
-    // Переключатели режимов
+    // --- Переключатели режимов ---
     private JRadioButton radioHex, radioDec, radioOct, radioBin;
 
     public KeypadPanel() {
-        setBackground(Color.DARK_GRAY);
-        setLayout(new BorderLayout(10, 10));
-        setBorder(new EmptyBorder(10, 10, 15, 10));
+        setBackground(new Color(32, 32, 32));
+        setLayout(new BorderLayout(5, 5));
+        setBorder(new EmptyBorder(10, 5, 15, 5));
 
         initializeModeSwitchers();
-        initializeButtons();
-        initializeControlPanel();
+        initializeButtonsGrid();
     }
 
     private void initializeModeSwitchers() {
-        JPanel modePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 5));
-        modePanel.setBackground(Color.DARK_GRAY);
+        JPanel modePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 20, 5));
+        modePanel.setBackground(new Color(32, 32, 32));
+        modePanel.setBorder(new EmptyBorder(0, 0, 10, 0));
 
         ButtonGroup modeGroup = new ButtonGroup();
+        radioHex = createRadio("HEX");
+        radioDec = createRadio("DEC");
+        radioOct = createRadio("OCT");
+        radioBin = createRadio("BIN");
 
-        radioHex = createModeRadio("HEX");
-        radioDec = createModeRadio("DEC");
-        radioOct = createModeRadio("OCT");
-        radioBin = createModeRadio("BIN");
-
-        // DEC выбран по умолчанию
         radioDec.setSelected(true);
 
-        modeGroup.add(radioHex);
-        modeGroup.add(radioDec);
-        modeGroup.add(radioOct);
-        modeGroup.add(radioBin);
+        modeGroup.add(radioHex); modeGroup.add(radioDec);
+        modeGroup.add(radioOct); modeGroup.add(radioBin);
 
-        modePanel.add(radioHex);
-        modePanel.add(radioDec);
-        modePanel.add(radioOct);
-        modePanel.add(radioBin);
+        modePanel.add(radioHex); modePanel.add(radioDec);
+        modePanel.add(radioOct); modePanel.add(radioBin);
 
         add(modePanel, BorderLayout.NORTH);
     }
 
-    private JRadioButton createModeRadio(String text) {
-        JRadioButton radio = new JRadioButton(text);
-        radio.setBackground(Color.DARK_GRAY);
-        radio.setForeground(Color.WHITE);
-        radio.setFont(new Font("Segoe UI", Font.BOLD, 11));
-        radio.setFocusPainted(false);
-        return radio;
+    private JRadioButton createRadio(String text) {
+        JRadioButton r = new JRadioButton(text);
+        r.setForeground(Color.LIGHT_GRAY);
+        r.setBackground(new Color(32, 32, 32));
+        r.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        r.setFocusPainted(false);
+        return r;
     }
 
-    private void initializeButtons() {
-        JPanel buttonsGrid = new JPanel();
-        buttonsGrid.setBackground(Color.DARK_GRAY);
-        buttonsGrid.setLayout(new GridLayout(5, 4, 8, 8));
+    private void initializeButtonsGrid() {
+        // 6 колонок, 6 строк
+        JPanel grid = new JPanel(new GridLayout(6, 6, 4, 4));
+        grid.setBackground(new Color(32, 32, 32));
 
-        // === Ряд 1: управление ===
-        btnCE = createButton("CE", new Color(255, 100, 100));
-        btnC = createButton("C", new Color(255, 100, 100));
-        btnBackspace = createButton("⇚", new Color(255, 150, 100));
-        btnDivide = createOperationButton("÷");
+        // --- Ряд 1 ---
+        btnA = createHexButton("A");
+        btnB = createHexButton("B");
+        grid.add(btnA); grid.add(btnB);
+        grid.add(createSpecialButton("<<"));
+        grid.add(createSpecialButton(">>"));
+        btnCE = createControlButton("CE"); grid.add(btnCE);
+        btnClear = createControlButton("C"); grid.add(btnClear); // Используем btnClear
 
-        // === Ряд 2: цифры + операции ===
-        btn7 = createDigitButton("7");
-        btn8 = createDigitButton("8");
-        btn9 = createDigitButton("9");
-        btnMultiply = createOperationButton("×");
+        // --- Ряд 2 ---
+        btnC = createHexButton("C"); grid.add(btnC);
+        btnParenOpen = createSpecialButton("("); grid.add(btnParenOpen);
+        btnParenClose = createSpecialButton(")"); grid.add(btnParenClose);
+        btnMod = createSpecialButton("%"); grid.add(btnMod);
+        grid.add(createSpecialButton("1/x"));
+        btnDivide = createOperationButton("÷"); grid.add(btnDivide);
 
-        // === Ряд 3 ===
-        btn4 = createDigitButton("4");
-        btn5 = createDigitButton("5");
-        btn6 = createDigitButton("6");
-        btnMinus = createOperationButton("−");
+        // --- Ряд 3 ---
+        btnD = createHexButton("D"); grid.add(btnD);
+        btn7 = createDigitButton("7"); grid.add(btn7);
+        btn8 = createDigitButton("8"); grid.add(btn8);
+        btn9 = createDigitButton("9"); grid.add(btn9);
+        btnPower = createSpecialButton("x^y"); grid.add(btnPower);
+        btnMultiply = createOperationButton("×"); grid.add(btnMultiply);
 
-        // === Ряд 4 ===
-        btn1 = createDigitButton("1");
-        btn2 = createDigitButton("2");
-        btn3 = createDigitButton("3");
-        btnPlus = createOperationButton("+");
+        // --- Ряд 4 ---
+        btnE = createHexButton("E"); grid.add(btnE);
+        btn4 = createDigitButton("4"); grid.add(btn4);
+        btn5 = createDigitButton("5"); grid.add(btn5);
+        btn6 = createDigitButton("6"); grid.add(btn6);
+        grid.add(createSpecialButton("√"));
+        btnMinus = createOperationButton("-"); grid.add(btnMinus);
 
-        // === Ряд 5 ===
-        btn0 = createDigitButton("0");
-        btnParenOpen = createButton("(", Color.GRAY);
-        btnParenClose = createButton(")", Color.GRAY);
-        btnEquals = createButton("=", new Color(100, 200, 100));
+        // --- Ряд 5 ---
+        btnF = createHexButton("F"); grid.add(btnF);
+        btn1 = createDigitButton("1"); grid.add(btn1);
+        btn2 = createDigitButton("2"); grid.add(btn2);
+        btn3 = createDigitButton("3"); grid.add(btn3);
+        btnPlus = createOperationButton("+"); grid.add(btnPlus);
 
-        // Добавляем кнопки в сетку
-        buttonsGrid.add(btnCE);
-        buttonsGrid.add(btnC);
-        buttonsGrid.add(btnBackspace);
-        buttonsGrid.add(btnDivide);
+        // Кнопка "=" занимает 2 строки, но в GridLayout сделаем её здесь
+        btnEquals = createEqualsButton("=");
+        grid.add(btnEquals);
 
-        buttonsGrid.add(btn7);
-        buttonsGrid.add(btn8);
-        buttonsGrid.add(btn9);
-        buttonsGrid.add(btnMultiply);
+        // --- Ряд 6 ---
+        // Пустое место в начале
+        grid.add(new JPanel() {{setBackground(new Color(32,32,32));}});
+        grid.add(createSpecialButton("+/-"));
+        btn0 = createDigitButton("0"); grid.add(btn0);
+        grid.add(createSpecialButton("."));
+        grid.add(new JPanel() {{setBackground(new Color(32,32,32));}});
+        // "=" уже добавлена в конец 5-го ряда, но визуально в GridLayout это может сбиться.
+        // Для надежности добавим дублирующую кнопку или оставим пустое место,
+        // но так как GridLayout заполняет ячейки по порядку, "=" попала в конец 5-го ряда.
+        // Добавим еще одну ячейку, чтобы выровнять сетку.
+        grid.add(new JPanel() {{setBackground(new Color(32,32,32));}});
 
-        buttonsGrid.add(btn4);
-        buttonsGrid.add(btn5);
-        buttonsGrid.add(btn6);
-        buttonsGrid.add(btnMinus);
-
-        buttonsGrid.add(btn1);
-        buttonsGrid.add(btn2);
-        buttonsGrid.add(btn3);
-        buttonsGrid.add(btnPlus);
-
-        buttonsGrid.add(btn0);
-        buttonsGrid.add(btnParenOpen);
-        buttonsGrid.add(btnParenClose);
-        buttonsGrid.add(btnEquals);
-
-        add(buttonsGrid, BorderLayout.CENTER);
+        add(grid, BorderLayout.CENTER);
     }
 
-    private void initializeControlPanel() {
-        // Панель для дополнительных кнопок (можно расширить позже)
-        JPanel controlPanel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 5));
-        controlPanel.setBackground(Color.DARK_GRAY);
-
-        btnMod = createButton("Mod", new Color(80, 80, 120));
-        btnExp = createButton("x^y", new Color(80, 80, 120));
-
-        controlPanel.add(btnMod);
-        controlPanel.add(btnExp);
-
-        add(controlPanel, BorderLayout.SOUTH);
-    }
-
-    // === Фабричные методы для кнопок ===
-
+    // === Фабрики кнопок ===
     private JButton createDigitButton(String text) {
         JButton btn = new JButton(text);
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 20));
-        btn.setBackground(new Color(50, 50, 50));
-        btn.setForeground(Color.WHITE);
-        btn.setFocusPainted(false);
-        btn.setBorder(new EmptyBorder(10, 5, 10, 5));
+        styleButton(btn, new Color(50, 50, 50), Color.WHITE, 22);
+        return btn;
+    }
+
+    private JButton createHexButton(String text) {
+        JButton btn = new JButton(text);
+        styleButton(btn, new Color(60, 60, 75), new Color(100, 200, 255), 18);
         return btn;
     }
 
     private JButton createOperationButton(String text) {
         JButton btn = new JButton(text);
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 22));
-        btn.setBackground(new Color(70, 70, 90));
-        btn.setForeground(new Color(100, 200, 255));
-        btn.setFocusPainted(false);
-        btn.setBorder(new EmptyBorder(10, 5, 10, 5));
+        styleButton(btn, new Color(45, 45, 55), new Color(180, 220, 255), 22);
         return btn;
     }
 
-    private JButton createButton(String text, Color bgColor) {
+    private JButton createControlButton(String text) {
         JButton btn = new JButton(text);
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        btn.setBackground(bgColor);
-        btn.setForeground(Color.WHITE);
-        btn.setFocusPainted(false);
-        btn.setBorder(new EmptyBorder(8, 5, 8, 5));
+        styleButton(btn, new Color(70, 40, 40), Color.WHITE, 16);
         return btn;
     }
 
-    // === Геттеры для подключения логики ===
+    private JButton createSpecialButton(String text) {
+        JButton btn = new JButton(text);
+        styleButton(btn, new Color(65, 65, 75), Color.LIGHT_GRAY, 16);
+        return btn;
+    }
 
-    // Цифры
+    private JButton createEqualsButton(String text) {
+        JButton btn = new JButton(text);
+        styleButton(btn, new Color(0, 100, 180), Color.WHITE, 24);
+        return btn;
+    }
+
+    private void styleButton(JButton btn, Color bg, Color fg, int fontSize) {
+        btn.setFont(new Font("Segoe UI", Font.BOLD, fontSize));
+        btn.setBackground(bg);
+        btn.setForeground(fg);
+        btn.setFocusPainted(false);
+        btn.setBorder(new EmptyBorder(5, 0, 5, 0));
+    }
+
+    // === Геттеры ===
+    public JButton getBtnA() { return btnA; }
+    public JButton getBtnB() { return btnB; }
+    public JButton getBtnC() { return btnC; } // Это Hex C
+    public JButton getBtnD() { return btnD; }
+    public JButton getBtnE() { return btnE; }
+    public JButton getBtnF() { return btnF; }
+
     public JButton getBtn0() { return btn0; }
     public JButton getBtn1() { return btn1; }
     public JButton getBtn2() { return btn2; }
@@ -189,25 +191,20 @@ public class KeypadPanel extends JPanel {
     public JButton getBtn8() { return btn8; }
     public JButton getBtn9() { return btn9; }
 
-    // Операции
     public JButton getBtnPlus() { return btnPlus; }
     public JButton getBtnMinus() { return btnMinus; }
     public JButton getBtnMultiply() { return btnMultiply; }
     public JButton getBtnDivide() { return btnDivide; }
+    public JButton getBtnMod() { return btnMod; }
+    public JButton getBtnPower() { return btnPower; }
 
-    // Управление
     public JButton getBtnCE() { return btnCE; }
-    public JButton getBtnC() { return btnC; }
+    public JButton getBtnClear() { return btnClear; } // ИСПРАВЛЕНО: return btnClear
     public JButton getBtnBackspace() { return btnBackspace; }
     public JButton getBtnEquals() { return btnEquals; }
-
-    // Дополнительные
     public JButton getBtnParenOpen() { return btnParenOpen; }
     public JButton getBtnParenClose() { return btnParenClose; }
-    public JButton getBtnMod() { return btnMod; }
-    public JButton getBtnExp() { return btnExp; }
 
-    // Переключатели режимов
     public JRadioButton getRadioHex() { return radioHex; }
     public JRadioButton getRadioDec() { return radioDec; }
     public JRadioButton getRadioOct() { return radioOct; }
